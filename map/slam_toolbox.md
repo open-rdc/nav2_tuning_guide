@@ -127,8 +127,7 @@ RViz2では以下のように設定する．
 
 正常に地図が作成されると，RViz2上に地図が表示される．
 
-<!-- ここに RViz2で /map が表示されているスクリーンショットを入れる -->
-![RViz2で作成中の地図を確認](../images/slam_toolbox/rviz_map_display.png)
+
 
 ---
 
