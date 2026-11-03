@@ -12,3 +12,9 @@
 
 詳細は[こちら](./slam_toolbox.md)  
 
+## パラメータ調整について
+slam_toolboxの設定値を調整したい場合は、以下のページを参照してください。
+
+- [slam_toolboxのパラメータ調整](./slam_toolbox_tuning.md)
+- [チューニング用パラメータ例](./slam_toolbox_tuning_params.yaml)
+
