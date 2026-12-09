@@ -4,9 +4,7 @@
 
 ロボットから出力される速度指令（`cmd_vel`）とLiDARのセンサ情報（`scan`）を監視し、設定した危険エリア（ストップゾーン）内に障害物が侵入した場合に、ロボットを強制停止させる役割を持ちます。自律走行中の人との衝突や、死角からの飛び出し事故を防ぐための重要なモジュールです。
 
-> **※ RVizでのストップゾーン（停止判定エリア）の可視化**
-> **※ここにRVizで `/prestop/stop_zone_polygon` を表示した際の緑色などの枠線のスクショを貼る※**
-> ![prestop_zone_example](./images/prestop_zone_example.png)
+<!-- TODO: RVizで /prestop/stop_zone_polygon を表示したスクリーンショットを images/prestop_zone_example.png として追加し、画像リンクを復活させる -->
 
 ## 基本パラメータ
 

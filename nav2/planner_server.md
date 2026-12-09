@@ -4,9 +4,7 @@
 
 現在 ORNE-box では、プラグインとして `NavfnPlanner` を使用しています。
 
-> **※ グローバルパス（全体経路）の生成イメージ**
-> **※ここにRVizでスタートからゴールまで線（パス）が引かれているスクショを貼る※**
-> ![global_path_example](./images/global_path_example.png)
+<!-- TODO: RVizでスタートからゴールまでグローバルパスが引かれたスクリーンショットを images/global_path_example.png として追加し、画像リンクを復活させる -->
 
 ## 基本パラメータ
 
