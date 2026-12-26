@@ -47,6 +47,6 @@ rosbagを活用してパラメータを調整します。
 
 地図作成の手順とパラメータ。
 
-* [map_1.md](map/map_1.md): 地図作成方法に関して
+* [README.md](map/README.md): 地図作成方法に関して
 * [slam_toolbox.md](map/slam_toolbox.md): slam_toolboxでの地図作成方法と地図の手直し
 * [slam_toolbox_tuning.md](map/slam_toolbox_tuning.md): slam_toolboxのパラメータ調整

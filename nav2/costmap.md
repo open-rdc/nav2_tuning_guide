@@ -137,29 +137,18 @@ RViz では、下の `width`, `height` の図にある赤い四角のように�
 | :---: | :---: |
 | <img src="images/inflation_small.png" width="350"> | <img src="images/inflation_large.png" width="350"> |
 
+global costmap の `inflation_radius` を大きくしすぎると、細い道のコストが高くなり、**その道を通らずに別ルートを考えてしまいます。** 下の動画では、細い道を通らずに、別のルートにパスが引き直されています。
+
+[![global の inflation が大きく、細い道を避けて別ルートに進む様子](https://img.youtube.com/vi/kzf3azJ8ZDk/0.jpg)](https://youtu.be/kzf3azJ8ZDk)
+
+地図にゴミ（黒い点）が残っていると、その周りにもコストが広がり、同じように細い道がふさがります。`inflation_radius` を下げる前に、地図のゴミを消してください（[地図の手直し](../map/slam_toolbox.md#8-地図の手直しゴミの消し方)）。
+
 - `cost_scaling_factor`  
 大きくすると、障害物から少し離れただけでコストが下がり、障害物の近くも通るようになります。小さくすると、`inflation_radius` の範囲いっぱいまで高いコストが残り、離れて走ります。
 
 | 1.0 | 10.0 | 20.0 |
 | :---: | :---: | :---: |
 | <img src="images/cost_scaling_1.png" width="200"> | <img src="images/cost_scaling_10.png" width="200"> | <img src="images/cost_scaling_20.png" width="200"> |
-
----
-
-## 実機で困ったこと
-
-- **坂道の手前でパスが引き直され、別ルートに進む**  
-坂の手前でグローバルパスが再計算され、遠回りのルートに進んでしまいました（下の動画）。原因として、次の2つが考えられます。
-  - **坂を障害物として見た**: 2次元 LiDAR では、坂の面が壁のように見えます。global の `obstacle_max_range` を短くすると、遠くの坂を早い段階で障害物にしにくくなります。
-  - **通れる幅が狭かった**: 道幅に対して inflation が大きいと、少しの障害物で道がふさがったと判断されます。`inflation_radius` を見直してください。
-
-  どちらが原因かは、そのときの global costmap を RViz で見ると分かります。坂の位置に障害物（黒い点）が出ていれば前者、道全体がコストで埋まっていれば後者です。
-
-  [![坂道でパスが引き直される様子](https://img.youtube.com/vi/kzf3azJ8ZDk/0.jpg)](https://youtu.be/kzf3azJ8ZDk)
-
-- **地図のゴミが膨らみ、細い道を通れない**  
-地図に小さなゴミが残っていると、その周りにもコストが広がり、細い道がふさがります。`inflation_radius` を下げる前に、地図を作ったときに残ったゴミを GIMP などで消してください（[地図の手直し](../map/slam_toolbox.md#8-地図の手直しゴミの消し方)）。地図とオドメトリが合っていない場合も、壁の位置がずれて同じことが起こります。
-<!-- TODO(画像): ゴミを消す前と後の global costmap -->
 
 ---
 
