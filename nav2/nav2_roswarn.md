@@ -70,5 +70,3 @@ Timed out waiting for transform from base_link to map to become available
 - `xy_goal_tolerance` が大きく、手前で到達と判定されている（[controller_server.md](controller_server.md)）。
 
 書いた値が使われているかは、`ros2 param get` で確認してください。ただし、ノードによっては、読まれない名前でも値が表示されます。パラメータ名は、使っているバージョンの資料でも確認してください。
-
-<!-- TODO(画像): 実機で出た警告のターミナルのスクリーンショット -->

@@ -69,12 +69,6 @@ ros2 run rqt_plot rqt_plot /cmd_vel_nav/linear/x /cmd_vel/linear/x /odom/twist/t
 | `cmd_vel` が `cmd_vel_nav` に大きく遅れる | 加速度の値が両者でずれている |
 | `odom` が `cmd_vel` に大きく遅れる | 設定した加速度が、実機の限界を超えている |
 
-### 合格の目安
-- 発進・停止で車体が大きく揺れない。
-- `odom` の速度が、`cmd_vel` に少し遅れてほぼ同じ形で追いつく。
-
-<!-- TODO(画像): カクカクするときと調整後の rqt_plot（3本の線を重ねたもの） -->
-
 ---
 
 他の調整↓

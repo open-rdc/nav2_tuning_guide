@@ -30,7 +30,7 @@ rosbagを活用してパラメータを調整します。
 
 ### Nav2（経路計画・ナビゲーション）
 
-まず [nav2/README.md](nav2/README.md) で、調整の順番と合格の目安を確認してください。
+まず [nav2/README.md](nav2/README.md) で、調整の順番を確認してください。
 
 * [costmap.md](nav2/costmap.md): コストマップ（local / global）のパラメータ調整
 * [planner_server.md](nav2/planner_server.md): グローバルプランナーのパラメータ調整

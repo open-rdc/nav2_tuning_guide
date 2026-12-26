@@ -96,8 +96,6 @@ Nav2 では、ローカルプランナーをプラグインとして選べます
   1. ターミナルに `Control loop missed its desired rate` が出ていないか。出ていれば計算が間に合っていないので、`controller_frequency`、`vx_samples`、`vtheta_samples`、`sim_time` のどれかを下げます。
   2. `velocity_smoother` の加速度と、`acc_lim_x`、`acc_lim_theta` がそろっているか（[velocity_smoother.md](velocity_smoother.md)）。
   3. 加速度の設定が、実機に対して大きすぎないか。
-<!-- TODO(確認): 実際に効いたパラメータが分かったら追記する -->
-<!-- TODO(動画): カクカクした走行と、調整後の走行の比較 -->
 
 ### 3. goal_checker
 - `xy_goal_tolerance`, `yaw_goal_tolerance`  
@@ -108,17 +106,11 @@ waypoint を通過点として走るだけなら、大きめにすると止ま�
   - 調整の手順  
   `0.5` 程度から始め、停止位置を測りながら小さくします。小さくしすぎると、自己位置推定の誤差で到達と判定されず、ゴール付近で動き続けることがあります。
   - `FollowPath` の中にも同じ名前の `xy_goal_tolerance` がありますが、こちらは `RotateToGoal` が使う別の値です。到達判定を変えるときは `goal_checker` 側を変更します。  
-<!-- TODO(写真): xy_goal_tolerance が 2.0 のときと 0.5 のときの停止位置（実機） -->
+<!-- TODO(画像): xy_goal_tolerance が 2.0 のときと 0.5 のときの停止位置（シミュレータ） -->
 
 ### 4. progress_checker
 - `required_movement_radius`, `movement_time_allowance`  
 `movement_time_allowance` の間に `required_movement_radius` 以上進まないと、スタックと判定されます。人が通り過ぎるのを待つような場面で失敗と判定される場合は、`movement_time_allowance` を大きくします。
-
-### 合格の目安
-- 直線で左右に蛇行せず、グローバルパスに沿って走る。
-- 曲がり角でパスから大きく外れない。
-- 一番細い道を、止まらずに通れる。
-- 止まりたい waypoint で、3回とも許容範囲内に止まる。
 
 ---
 
