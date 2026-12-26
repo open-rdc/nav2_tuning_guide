@@ -54,7 +54,7 @@ ros2 param get /local_costmap/local_costmap inflation_layer.inflation_radius
 | 実機での様子 | 最初に見るところ |
 | :--- | :--- |
 | 細い道を避けて遠回りする | [costmap.md](costmap.md) の `inflation_radius`（global） |
-| 場所によって障害物が載らない | [costmap.md](costmap.md) の `min_obstacle_height` / `max_obstacle_height` |
+| 障害物が載らない | [costmap.md](costmap.md) の `min_obstacle_height` / `max_obstacle_height` |
 | 人がいなくなっても障害物が残る | [costmap.md](costmap.md) の `clearing`, `raytrace_max_range` |
 | カクカク動く | [velocity_smoother.md](velocity_smoother.md)、[controller_server.md](controller_server.md) |
 | waypoint の手前で到達扱いになる | [controller_server.md](controller_server.md) の `xy_goal_tolerance` |
