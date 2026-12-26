@@ -8,6 +8,8 @@
 
 `nav2_params.yaml` 内の `local_costmap` 名前空間で定義されています。
 
+本ページの「デフォルト値」は Nav2 のソースコードの初期値です。orne-box で実際に使っている値とは異なる場合があります（Nav2 デフォルト値と orne-box の設定値の比較は [costmap.md](costmap.md) の表を参照）。
+
 ### 🌟 重要なパラメータ（調整の頻度：高）
 
 *   **`width` / `height`** (デフォルト値: 5 / 5)
@@ -24,11 +26,11 @@
 ### 🔧 その他の基本パラメータ
 
 *   **`update_frequency`** (デフォルト値: 5.0): マップの更新周波数(Hz)。
-*   **`publish_frequency`** (デフォルト値: 5.0): RViz等へマップ情報を送信する周波数(Hz)。
-*   **`global_frame`** (デフォルト値: odom): ローカルコストマップの基準座標系。
+*   **`publish_frequency`** (デフォルト値: 1.0): RViz等へマップ情報を送信する周波数(Hz)。
+*   **`global_frame`** (デフォルト値: map): ローカルコストマップの基準座標系。
 *   **`robot_base_frame`** (デフォルト値: base_link): ロボットの中心を示す座標系。
 *   **`rolling_window`** (デフォルト値: False): ロボットの移動に合わせてコストマップの枠も一緒に移動するかどうかの設定。
-*   **`resolution`** (デフォルト値: 0.05): マップの1セルのサイズ(m)。
+*   **`resolution`** (デフォルト値: 0.1): マップの1セルのサイズ(m)。
 *   **`always_send_full_costmap`** (デフォルト値: False): 差分だけではなく常にマップ全体を送信するかどうか。
 
 ---
@@ -51,9 +53,9 @@
 *   **`obstacle_min_range`** (デフォルト値: 0.0): 障害物として認識する最小距離。
 *   **`raytrace_min_range`** (デフォルト値: 0.0): クリアを行う最小距離。
 *   **`max_obstacle_height` / `min_obstacle_height`**: 障害物として認識する高さの範囲(m)。
-*   **`clearing`** (デフォルト値: True): 障害物が無くなった時にコストマップから消去するかどうか。
+*   **`clearing`** (デフォルト値: False): 障害物が無くなった時にコストマップから消去するかどうか。
 *   **`marking`** (デフォルト値: True): 障害物をコストマップに書き込むかどうか。
-*   **`inf_is_valid`** (デフォルト値: True): LiDARが無限遠(Inf)を返した時、そこには何もないとしてクリア処理に使うかどうか。
+*   **`inf_is_valid`** (デフォルト値: False): LiDARが無限遠(Inf)を返した時、そこには何もないとしてクリア処理に使うかどうか。
 *   **`data_type`** (デフォルト値: "LaserScan"): 受信するセンサデータの型。
 
 ### 2. inflation_layer (コストの膨張設定)

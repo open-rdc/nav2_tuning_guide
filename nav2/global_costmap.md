@@ -8,11 +8,13 @@
 
 `nav2_params.yaml` 内の `global_costmap` 名前空間で定義されています。
 
+本ページの「デフォルト値」は Nav2 のソースコードの初期値です。orne-box で実際に使っている値とは異なる場合があります（Nav2 デフォルト値と orne-box の設定値の比較は [costmap.md](costmap.md) の表を参照）。
+
 *   **`update_frequency`** (デフォルト値: 5.0)
     *   意味: マップの更新周波数(Hz)。
-*   **`publish_frequency`** (デフォルト値: 5.0)
+*   **`publish_frequency`** (デフォルト値: 1.0)
     *   意味: RViz等へマップ情報を送信する周波数(Hz)。
-*   **`resolution`** (デフォルト値: 0.05)
+*   **`resolution`** (デフォルト値: 0.1)
     *   意味: マップの解像度。事前作成したマップの解像度と合わせるのが基本です。
 
 ## プラグイン層 (Plugins)

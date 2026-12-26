@@ -16,39 +16,31 @@ Nav2では，主に `local_costmap` と `global_costmap` の2種類のCostmapが
 orne_box_navigation_executor/config/params/nav2_params.yaml
 ```
 
-### local_costmap
+### パラメータ一覧（Nav2 デフォルト値と orne-box の設定値）
 
-#### `update_frequency`
+「Nav2 デフォルト」は Nav2 のソースコードに書かれた初期値（設定ファイルに書かなかったときの値）、「orne-box」は `nav2_params.yaml` に実際に書かれている値である。両者は別物なので、混同しないこと．
 
-- **意味**: Costmapを更新する周波数（Hz） *(default: 5.0)*
+| パラメータ | 意味 | Nav2 デフォルト | orne-box local | orne-box global |
+| :--- | :--- | :--- | :--- | :--- |
+| `update_frequency` | Costmapを更新する周波数（Hz） | 5.0 | 10.0 | 1.0 |
+| `publish_frequency` | Costmapを配信する周波数（Hz） | 1.0 | 5.0 | 1.0 |
+| `width` / `height` | Costmapの横幅・縦幅（m）。local のみ有効 | 5 / 5 | 8 / 8 | （地図の大きさ） |
+| `resolution` | 1セルが表す実空間上の大きさ（m/cell） | 0.1 | 0.05 | 0.05 |
+| `rolling_window` | ロボットに合わせてCostmapを動かすか | false | true | false |
+| `global_frame` | Costmapの基準座標系 | map | odom | map |
+| `track_unknown_space` | 未知領域を「未知」として区別するか | false | （未指定→false） | true |
+| `footprint` | ロボットの輪郭（m）。未指定なら `robot_radius`（0.1）の円 | `[]` | `[[-0.3,-0.3],[-0.3,0.3],[0.6,0.3],[0.6,-0.3]]` | 同左 |
+| `inflation_layer.inflation_radius` | 障害物の周囲にコストを広げる半径（m） | 0.55 | 1.0 | 1.25 |
+| `inflation_layer.cost_scaling_factor` | 障害物から離れるにつれてコストが減る度合い | 10.0 | 3.0 | 3.0 |
+| `obstacle_layer.scan.obstacle_max_range` | 障害物としてCostmapに反映する最大距離（m） | 2.5 | 3.5 | 2.5 |
+| `obstacle_layer.scan.raytrace_max_range` | 障害物をCostmapから消去する最大距離（m） | 3.0 | 4.0 | 3.0 |
+| `obstacle_layer.scan.clearing` | 障害物が無くなったとき消去するか | false | true | true |
+| `obstacle_layer.scan.marking` | 障害物をCostmapに書き込むか | true | true | true |
+| `obstacle_layer.scan.inf_is_valid` | LiDARが Inf を返したとき「何もない」として扱うか | false | true | true |
 
-#### `width`
-
-- **意味**: Local Costmapの横幅（m） *(default: 5)*
-
-#### `height`
-
-- **意味**: Local Costmapの縦幅（m） *(default: 5)*
-
-#### `inflation_radius`
-
-- **意味**: 障害物の周囲にコストを広げる半径（m） *(default: 0.55)*
-
-#### `cost_scaling_factor`
-
-- **意味**: 障害物から離れるにつれて，膨張したコストが減少する度合いを決める係数 *(default: 10.0)*
-
-#### `resolution`
-
-- **意味**: Costmapの1セルが表す実空間上の大きさ（m/cell） *(default: 0.1)*
-
-#### `obstacle_max_range`
-
-- **意味**: センサ観測を障害物としてCostmapに反映する最大距離（m） *(default: 2.5)*
-
-#### `raytrace_max_range`
-
-- **意味**: センサ観測に基づいて障害物をCostmapから消去する最大距離（m） *(default: 3.0)*
+- Nav2 デフォルトの確認元: `navigation2` リポジトリ（`nav2_costmap_2d` 1.4.0 相当、2026-05-14 時点の main）の `costmap_2d_ros.cpp`、`inflation_layer.cpp`、`obstacle_layer.cpp`。実機は ROS 2 Humble なので、Humble 版の初期値とは差がある可能性があり、未確認である．
+- orne-box の値の確認元: `orne_box_navigation_executor/config/params/nav2_params.yaml`（つくば用の調整値）。ここの値は走行環境に合わせて変更されるので、最新の値は yaml を参照すること．
+- `width` / `height` はローカルコストマップのみ指定する。`obstacle_layer` は `observation_sources` で指定したセンサ名（ここでは `scan`）の下に書く．
 
 ---
 
@@ -137,54 +129,9 @@ Box3を走らせるときは、まずこのあたりを中心に変更し、RViz
    - 同じルートを走らせ、回避性能や狭所通過の挙動を比較する。
    - `inflation_radius` を大きくしすぎると通路が狭く見えるので、実際に通れるかを必ず確認。
 
-## `orne-box` の実際の参考値
+## `orne-box` の設定値について
 
-`orne-box/orne_box_navigation_executor/config/params/nav2_params.yaml` に書かれている実機例は以下の通りです。
+orne-box の実際の設定値は、上の[パラメータ一覧](#パラメータ一覧nav2-デフォルト値と-orne-box-の設定値)にまとめている。設定は走行環境に合わせて更新されるため、本ページには値を重複して書かず、`nav2_params.yaml` を正とする．
 
-- local_costmap
-  - `update_frequency`: 4.0505
-  - `width`: 10
-  - `height`: 10
-  - `resolution`: 0.1
-  - `inflation_radius`: 0.3
-  - `cost_scaling_factor`: 3.0
-  - `obstacle_max_range`: 3.5
-  - `raytrace_max_range`: 4.0
+Box3特有の狭い通路や机の脚がある現場での実走行結果は、別途記録すること．
 
-- global_costmap
-  - `update_frequency`: 2.55055
-  - `resolution`: 0.1
-  - `inflation_radius`: 1.25
-  - `cost_scaling_factor`: 3.0
-  - `obstacle_max_range`: 10.0
-  - `raytrace_max_range`: 11.0
-
-これらをベースに、Box3特有の狭い通路や机の脚がある現場での実走行結果を記録してください。
-
----
-
-### global_costmap
-
-#### `update_frequency`
-
-- **意味**: Costmapを更新する周波数（Hz） *(default: 5.0)*
-
-#### `inflation_radius`
-
-- **意味**: 障害物の周囲にコストを広げる半径（m） *(default: 0.55)*
-
-#### `cost_scaling_factor`
-
-- **意味**: 障害物から離れるにつれて，膨張したコストが減少する度合いを決める係数 *(default: 10.0)*
-
-#### `resolution`
-
-- **意味**: Costmapの1セルが表す実空間上の大きさ（m/cell） *(default: 0.1)*
-
-#### `obstacle_max_range`
-
-- **意味**: センサ観測を障害物としてCostmapに反映する最大距離（m） *(default: 2.5)*
-
-#### `raytrace_max_range`
-
-- **意味**: センサ観測に基づいて障害物をCostmapから消去する最大距離（m） *(default: 3.0)*
