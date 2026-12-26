@@ -5,9 +5,9 @@
 ## 目次
 
 * [パッケージ別パラメータ調整](#パッケージ別パラメータ調整)
-  * [icart（オドメトリ調整）](#icart-オドメトリ調整)
-  * [emcl2_ros2（自己位置推定）](#emcl2_ros2-自己位置推定)
-  * [Nav2（経路計画・ナビゲーション）](#nav2-経路計画ナビゲーション)
+  * [icart（オドメトリ調整）](#icartオドメトリ調整)
+  * [emcl2_ros2（自己位置推定）](#emcl2_ros2自己位置推定)
+  * [Nav2（経路計画・ナビゲーション）](#nav2経路計画ナビゲーション)
 * [地図作成](#地図作成)
 
 ---
@@ -48,4 +48,5 @@ rosbagを活用してパラメータを調整します。
 地図作成の手順とパラメータ。
 
 * [map_1.md](map/map_1.md): 地図作成方法に関して
-* [slam_toolbox.md](map/slam_toolbox.md): slam_toolboxでの地図作成方法
+* [slam_toolbox.md](map/slam_toolbox.md): slam_toolboxでの地図作成方法と地図の手直し
+* [slam_toolbox_tuning.md](map/slam_toolbox_tuning.md): slam_toolboxのパラメータ調整
