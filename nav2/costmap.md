@@ -1,137 +1,183 @@
-# Costmapのパラメータ
+# costmap のパラメータ
 
-`Costmap` は，ロボットの周囲環境をコストとして表現する重要な地図である．  
-Nav2では，地図情報やLiDARなどのセンサ情報をもとに，障害物領域および障害物周辺の危険領域を表現する．  
-デフォルト設定でも動作するが，障害物回避の精度や動的障害物に対する反応性を高めたい場合には，パラメータの調整が有効である．
+`costmap` は、ロボットの周囲の「通りやすさ」をコストで表した地図です。Nav2 の調整の中でも、実機の挙動に大きく影響する部分です。
 
-## パラメータの説明（[参考：Nav2 Costmap 2D](https://docs.nav2.org/configuration/packages/configuring-costmaps.html)）
+## local と global の違い
 
-Nav2では，主に `local_costmap` と `global_costmap` の2種類のCostmapが使用される．  
-`local_costmap` はロボット周辺の障害物情報を扱い，主に経路追従や障害物回避に使用される．  
-`global_costmap` は地図全体の障害物情報を扱い，主に目標地点までの経路計画に使用される．
+同じ名前のパラメータが両方にあります。**どちらを変えるのかを、必ず確認してから調整してください。**
 
-本ページでは，orne-boxで使用されている以下のパラメータファイルに記述されたCostmap関連パラメータを対象とする．
+| | `local_costmap` | `global_costmap` |
+| :--- | :--- | :--- |
+| 範囲 | ロボットの周囲だけ | 地図全体 |
+| 使うノード | `controller_server` | `planner_server` |
+| 影響するもの | 目の前の障害物の避け方 | どの道を通るか |
+| 主なレイヤー | obstacle, inflation | static, obstacle, inflation |
 
-```text
-orne_box_navigation_executor/config/params/nav2_params.yaml
-```
+| 実機での様子 | まず見る方 |
+| :--- | :--- |
+| 目の前の障害物への反応が遅い、ぶつかりそうになる | local |
+| 細い道を避けて、遠回りのルートを選ぶ | global |
+| パスは引けているのに、細い道の途中で止まる | local |
 
-### パラメータ一覧（Nav2 デフォルト値と orne-box の設定値）
+## パラメータの説明（[参考：Costmap 2D](https://docs.nav2.org/configuration/packages/configuring-costmaps.html)）
 
-「Nav2 デフォルト」は Nav2 のソースコードに書かれた初期値（設定ファイルに書かなかったときの値）、「orne-box」は `nav2_params.yaml` に実際に書かれている値である。両者は別物なので、混同しないこと．
+*default* は ROS 2 Humble のソースコードの初期値です。
 
-| パラメータ | 意味 | Nav2 デフォルト | orne-box local | orne-box global |
-| :--- | :--- | :--- | :--- | :--- |
-| `update_frequency` | Costmapを更新する周波数（Hz） | 5.0 | 10.0 | 1.0 |
-| `publish_frequency` | Costmapを配信する周波数（Hz） | 1.0 | 5.0 | 1.0 |
-| `width` / `height` | Costmapの横幅・縦幅（m）。local のみ有効 | 5 / 5 | 8 / 8 | （地図の大きさ） |
-| `resolution` | 1セルが表す実空間上の大きさ（m/cell） | 0.1 | 0.05 | 0.05 |
-| `rolling_window` | ロボットに合わせてCostmapを動かすか | false | true | false |
-| `global_frame` | Costmapの基準座標系 | map | odom | map |
-| `track_unknown_space` | 未知領域を「未知」として区別するか | false | （未指定→false） | true |
-| `footprint` | ロボットの輪郭（m）。未指定なら `robot_radius`（0.1）の円 | `[]` | `[[-0.3,-0.3],[-0.3,0.3],[0.6,0.3],[0.6,-0.3]]` | 同左 |
-| `inflation_layer.inflation_radius` | 障害物の周囲にコストを広げる半径（m） | 0.55 | 1.0 | 1.25 |
-| `inflation_layer.cost_scaling_factor` | 障害物から離れるにつれてコストが減る度合い | 10.0 | 3.0 | 3.0 |
-| `obstacle_layer.scan.obstacle_max_range` | 障害物としてCostmapに反映する最大距離（m） | 2.5 | 3.5 | 2.5 |
-| `obstacle_layer.scan.raytrace_max_range` | 障害物をCostmapから消去する最大距離（m） | 3.0 | 4.0 | 3.0 |
-| `obstacle_layer.scan.clearing` | 障害物が無くなったとき消去するか | false | true | true |
-| `obstacle_layer.scan.marking` | 障害物をCostmapに書き込むか | true | true | true |
-| `obstacle_layer.scan.inf_is_valid` | LiDARが Inf を返したとき「何もない」として扱うか | false | true | true |
+### local / global 共通
+#### `footprint`
+- **意味**: ロボットの輪郭を表す頂点の座標(m) *(default: "[]"。未指定なら `robot_radius` の円になる)*
+#### `robot_radius`
+- **意味**: ロボットを円とみなすときの半径(m) *(default: 0.1)*
+#### `update_frequency`
+- **意味**: コストマップを更新する周波数(Hz) *(default: 5.0)*
+#### `publish_frequency`
+- **意味**: RViz などへ配信する周波数(Hz) *(default: 1.0)*
+#### `resolution`
+- **意味**: 1セルの大きさ(m) *(default: 0.1)*
 
-- Nav2 デフォルトの確認元: `navigation2` リポジトリ（`nav2_costmap_2d` 1.4.0 相当、2026-05-14 時点の main）の `costmap_2d_ros.cpp`、`inflation_layer.cpp`、`obstacle_layer.cpp`。実機は ROS 2 Humble なので、Humble 版の初期値とは差がある可能性があり、未確認である．
-- orne-box の値の確認元: `orne_box_navigation_executor/config/params/nav2_params.yaml`（つくば用の調整値）。ここの値は走行環境に合わせて変更されるので、最新の値は yaml を参照すること．
-- `width` / `height` はローカルコストマップのみ指定する。`obstacle_layer` は `observation_sources` で指定したセンサ名（ここでは `scan`）の下に書く．
+### local_costmap
+#### `width` / `height`
+- **意味**: コストマップの幅/高さ(m) *(default: 5 / 5)*
+#### `rolling_window`
+- **意味**: ロボットに合わせてコストマップを動かすかどうか *(default: false)*
+#### `global_frame`
+- **意味**: コストマップの基準座標系 *(default: map)*
+
+### obstacle_layer
+#### `min_obstacle_height` / `max_obstacle_height`
+- **意味**: レイヤー全体で、障害物とみなす高さの範囲(m) *(default: 0.0 / 2.0)*
+
+以下は、`observation_sources` で指定したセンサ名（例: `scan`）の下に書きます。
+#### `min_obstacle_height` / `max_obstacle_height`
+- **意味**: そのセンサで、障害物とみなす高さの範囲(m) *(default: 0.0 / 0.0)*
+#### `obstacle_max_range`
+- **意味**: 障害物として書き込む最大距離(m) *(default: 2.5)*
+#### `raytrace_max_range`
+- **意味**: 障害物が無くなった場所を消す最大距離(m) *(default: 3.0)*
+#### `marking` / `clearing`
+- **意味**: 障害物を書き込むか/消すか *(default: true / false)*
+#### `inf_is_valid`
+- **意味**: LiDAR の値が Inf のとき「何もない」とみなすかどうか *(default: false)*
+
+### inflation_layer
+#### `inflation_radius`
+- **意味**: 障害物の周りにコストを広げる半径(m) *(default: 0.55)*
+#### `cost_scaling_factor`
+- **意味**: 障害物から離れたときに、コストが下がる速さ *(default: 10.0)*
 
 ---
 
-## 実機Box3でのCostmap調整ポイント
+## パラメータ調整/設定
 
-1. **まずは可視化で確認**
-   - RVizで `local_costmap/costmap` と `global_costmap/costmap` を表示し、障害物やinflationが正しく反映されているか確認する。
-   - センサデータがCostmapに入っていない場合は、`obstacle_layer` やトピック名、フレーム設定を確認する。
+次の順に調整するのがお勧めです。RViz に local と global の両方のコストマップを表示して、見ながら進めてください。
 
-2. **Box3の実寸・安全マージンに合わせる**
-   - `robot_radius` や `footprint` に基づき、`inflation_radius` を実機サイズ + 余裕分に設定する。
-   - 例: 実際のロボット半径が0.25mなら、`inflation_radius` は0.35〜0.45m程度を試す。
+1. `footprint` を実機に合わせる
+2. 障害物が正しく載り、正しく消えるようにする（obstacle_layer、`update_frequency`）
+3. 通りたい道を通れるようにする（inflation_layer）
 
-3. **コスト分布の調整**
-   - `cost_scaling_factor` を低めにするとObstacle周辺のコストが緩やかになり、狭い箇所で通りやすくなる。
-   - 逆に高くすると危険領域が急峻になり、安全性は上がるが旋回や狭所通過で停滞しやすくなる。
+### 1. footprint
+原点は `base_link` で、**x は前が正、y は左が正**です。頂点は輪郭に沿って順番に書きます。
 
-4. **範囲と解像度のバランス**
-   - `resolution` を細かくすると精度は上がるが計算負荷が増える。
-   - Box3では `0.1` か `0.05` を基準に、CPU負荷と反応性を見ながら調整する。
+```yaml
+footprint: "[ [-0.3, -0.3], [-0.3, 0.3], [0.6, 0.3], [0.6, -0.3] ]"
+```
 
-5. **実機テスト時のワークフロー**
-   - `nav2_bringup` を立ち上げ、RVizでCostmapの表示とトピックを確認。
-   - 走行中に `inflation_radius` / `cost_scaling_factor` / `obstacle_max_range` を少しずつ変更し、再起動後に挙動を比較する。
-   - 必要なら `local_costmap -> width/height` を広げて、旋回や回避の予測領域を確保する。
+```text
+                 前 (+x)
+   [0.6, 0.3] ┌─────────┐ [0.6, -0.3]
+      左前    │         │   右前
+              │         │
+左 (+y)       │    ●    │        右 (-y)
+              │base_link│
+  [-0.3, 0.3] └─────────┘ [-0.3, -0.3]
+      左後                  右後
+```
 
-6. **よくある「実機で走らない」原因**
-   - センサデータがCostmapに反映されていない
-   - フットプリントとinflationの設定が不適切で通路を塞いでいる
-   - `obstacle_max_range` が短すぎて遠方障害物を認識できない
-   - `raytrace_max_range` が短すぎて消去が追いつかない
+| 変えたいこと | 変える値 |
+| :--- | :--- |
+| 前を伸ばす | 0.6 を大きくする（2か所） |
+| 後ろを伸ばす | x の -0.3 をさらに小さくする（2か所） |
+| 幅を広げる | y の 0.3 と -0.3 を、両方とも外側へ（4か所） |
 
-## 参考: 実機で試すべき優先パラメータ
+`base_link` から前後左右の端までを実測して、値を決めてください。荷物やセンサのはみ出しも含めます。
+<!-- TODO(写真): 実機を真上から撮り、base_link・x/y 軸・4頂点の座標を書き込んだ図 -->
+<!-- TODO(画像): RViz での footprint 表示 -->
 
-- `local_costmap/inflation_radius`
-- `local_costmap/cost_scaling_factor`
-- `local_costmap/obstacle_max_range`
-- `local_costmap/raytrace_max_range`
-- `local_costmap/width`, `local_costmap/height`
-- `local_costmap/resolution`
+### 2. 障害物の反映
+- `update_frequency`  
+大きくすると障害物が早く反映されますが、CPU 負荷が増えます。小さくすると、飛び出してきた人などへの反応が遅れます。**特に local の値は、実機で何度も調整した重要なパラメータです。**
+  - 調整の手順: local は `5.0` から始め、反応が遅ければ `10.0` 程度まで上げます。global は経路を引き直すためのものなので、local より低くて構いません。
+  - ターミナルに `Map update loop missed its desired rate` が出たら、上げすぎです。
+<!-- TODO(動画): local の update_frequency を 2 / 10 にして、人が横切ったときの比較 -->
 
-Box3を走らせるときは、まずこのあたりを中心に変更し、RVizでCostmapの見え方とロボット挙動を同時に確認してください。
+- `width`, `height`  
+大きくすると遠くの障害物も早めに考慮できますが、計算量が増えます。ロボットが中心なので、前方に見えるのは**半分の距離**です（8 なら前方 4 m）。`obstacle_max_range` がそれより短いと、広げても障害物は載りません。
+<img src="images/local_costmap_size.png" width="400">
 
-## 実機でCostmapパラメータを変更する手順
+- `raytrace_max_range`, `clearing`  
+`clearing` を `true` にしないと、通り過ぎた人などが障害物として残り続けます。`raytrace_max_range` は `obstacle_max_range` より少し大きくします。
 
-1. **編集するファイルを確認する**
-   - 実機Box3のNav2設定は `orne-box/orne_box_navigation_executor/config/params/nav2_params.yaml` にあります。
-   - `nav2_params_override.yaml` は追加変更/オーバーライド用です。
+- `min_obstacle_height`, `max_obstacle_height`  
+**標高差のある場所を走る場合は、必ず確認してください。**
+  - ❗ 何が起きたか？  
+  3次元自己位置推定を使った走行で、場所によって global costmap に障害物が載らなくなりました。
+  - 原因  
+  2次元の `/scan` でも、内部で点群に変換され、高さで選別されています。しかも、判定に使われるのはロボットからの高さではなく、**コストマップの `global_frame`（global なら `map`）での Z 座標**です。そのため、地図の原点より低い場所では `min_obstacle_height: 0.0` を下回り、高い場所では `max_obstacle_height: 2.0` を超えて、障害物が捨てられます。
+  - 対策  
+  走行範囲の標高差より広くします。高さの判定は**センサごとの設定とレイヤー全体の設定の2段階**なので、両方を広げてください。片方だけでは、もう片方で捨てられます。
 
-2. **まずは実機で動いている現在値を確認する**
-   - RVizで `local_costmap/costmap` と `global_costmap/costmap` を表示。
-   - 障害物が正しくマークされているか、inflationが広がりすぎていないかを見る。
+```yaml
+obstacle_layer:
+  min_obstacle_height: -10.0   # レイヤー全体
+  max_obstacle_height: 10.0
+  scan:
+    min_obstacle_height: -10.0 # センサごと
+    max_obstacle_height: 10.0
+```
 
-3. **優先して変更すべきパラメータ**
-   a. `local_costmap -> inflation_layer -> inflation_radius`
-   b. `local_costmap -> inflation_layer -> cost_scaling_factor`
-   c. `local_costmap -> obstacle_layer -> scan -> obstacle_max_range`
-   d. `local_costmap -> obstacle_layer -> scan -> raytrace_max_range`
-   e. `local_costmap -> width` / `height`
-   f. `local_costmap -> resolution`
-   g. 必要なら `global_costmap -> inflation_layer -> inflation_radius` と `global_costmap -> inflation_layer -> cost_scaling_factor`
+  値は例です。3次元点群を直接入力する場合は、広げると地面や天井も障害物になるので注意してください。
+<!-- TODO(写真): 変更前（障害物が載らない）と変更後（載る）の global costmap -->
 
-4. **実機変更の基本パターン**
-   - まずは `local_costmap/inflation_radius` を調整し、安全マージンを確認。
-   - `cost_scaling_factor` を変更し、障害物周辺のコストの広がり方を見比べる。
-   - `obstacle_max_range` が短いと遠くの障害物を見落とすので、`scan` の最大値は実機のLiDAR性能に合わせる。
-   - `raytrace_max_range` が短すぎると障害物除去が追いつかず、古い障害物情報が残る。
+### 3. inflation_layer
+- `inflation_radius`  
+障害物に近い場所を「通りにくい」と表す範囲です。大きくすると障害物から離れて走りますが、大きすぎると細い道全体のコストが上がり、**通れるはずの道を避けて別ルートに進む**ことがあります。
+どんな場所でも走れるようにするには、「ロボットがギリギリ通れる」ところまで詰める必要があると、実機で感じました。
+  - 調整の手順  
+    1. コースで一番細い道の幅を測る。
+    2. その道で RViz を見て、道の中央にコストの低い部分が残るか確認する。
+    3. 残らなければ、`inflation_radius` を 0.1 ずつ下げる。
+    4. 広い場所にも戻り、障害物に近づきすぎないか確認する。
+  - ❗ global だけ下げると、壁際にパスが引かれ、local 側で避けようとして進めなくなることがあります。**local と global は組で確認してください。**  
+<img src="images/inflation_layer.gif" width="400">
+<!-- TODO(画像): 同じ細い道で inflation_radius を 小 / 適正 / 大 にしたときのグローバルパス（シミュレータ） -->
 
-5. **変更方法**
-   - `orne-box/orne_box_navigation_executor/config/params/nav2_params.yaml` をテキストエディタで開く。
-   - `local_costmap:` と `global_costmap:` セクションを探す。
-   - 変更したい値を書き換える。
-   - 保存してから Nav2 を再起動する。
+- `cost_scaling_factor`  
+大きくすると、障害物から少し離れただけでコストが下がり、障害物の近くも通るようになります。小さくすると、`inflation_radius` の範囲いっぱいまで高いコストが残り、離れて走ります。
 
-6. **Box3実機での最初の試行値例**
-   - `local_costmap/inflation_radius`: 0.3
-   - `local_costmap/cost_scaling_factor`: 3.0
-   - `local_costmap/obstacle_layer/scan/obstacle_max_range`: 3.5
-   - `local_costmap/obstacle_layer/scan/raytrace_max_range`: 4.0
-   - `local_costmap/width`: 10
-   - `local_costmap/height`: 10
-   - `local_costmap/resolution`: 0.1
+| 1.0 | 10.0 | 20.0 |
+| :---: | :---: | :---: |
+| <img src="images/cost_scaling_1.png" width="200"> | <img src="images/cost_scaling_10.png" width="200"> | <img src="images/cost_scaling_20.png" width="200"> |
 
-7. **変更後の確認**
-   - 変更後に Nav2 を起動し、RViz で Costmap 表示を確認。
-   - 同じルートを走らせ、回避性能や狭所通過の挙動を比較する。
-   - `inflation_radius` を大きくしすぎると通路が狭く見えるので、実際に通れるかを必ず確認。
+---
 
-## `orne-box` の設定値について
+## 実機で困ったこと
 
-orne-box の実際の設定値は、上の[パラメータ一覧](#パラメータ一覧nav2-デフォルト値と-orne-box-の設定値)にまとめている。設定は走行環境に合わせて更新されるため、本ページには値を重複して書かず、`nav2_params.yaml` を正とする．
+- **坂道を障害物と判断して、別ルートに進む**  
+坂が一瞬見えただけで「通れない」と判断され、経路が引き直されることがありました。2次元 LiDAR では、坂の面が壁のように見えるためと考えられます。global の `obstacle_max_range` を短くすると、遠くの坂を早い段階で障害物にしにくくなります。
+<!-- TODO(確認): 実際に効いた対策 -->
+<!-- TODO(動画): 坂道で別ルートに再計算する様子（YouTube） -->
 
-Box3特有の狭い通路や机の脚がある現場での実走行結果は、別途記録すること．
+- **地図のゴミが膨らみ、細い道を通れない**  
+地図に小さなゴミが残っていると、その周りにもコストが広がり、細い道がふさがります。`inflation_radius` を下げる前に、地図のゴミを消してください。地図とオドメトリが合っていない場合も、壁の位置がずれて同じことが起こります。
+<!-- TODO(画像): ゴミを消す前と後の global costmap -->
 
+- **落ち葉を避けない（未解決）**  
+溜まった落ち葉は避けられず、踏んでしまいます。LiDAR の高さより低いものは、コストマップに載らないためと考えられます。
+<!-- TODO(写真): 落ち葉と LiDAR の高さの関係 -->
+
+---
+
+他の調整↓
+- [controller_server のパラメータ](controller_server.md)
+- [planner_server のパラメータ](planner_server.md)
+- [behavior_server のパラメータ](behavior_server.md)

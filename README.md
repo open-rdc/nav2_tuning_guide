@@ -32,8 +32,7 @@ rosbagを活用してパラメータを調整します。
 
 Nav2の各サーバー・ノードの要素の調整と設定。
 
-* [global_costmap.md](nav2/global_costmap.md): グローバルコストマップのパラメータ調整
-* [local_costmap.md](nav2/local_costmap.md): ローカルコストマップのパラメータ調整
+* [costmap.md](nav2/costmap.md): コストマップ（local / global）のパラメータ調整
 * [planner_server.md](nav2/planner_server.md): プランナーサーバー（全体経路生成）のパラメータ調整
 * [controller_server.md](nav2/controller_server.md): コントローラサーバー（軌道追従・障害物回避）のパラメータ調整
 * [behavior_server.md](nav2/behavior_server.md): リカバリー・振る舞いサーバー（脱出動作）のパラメータ調整
@@ -41,7 +40,6 @@ Nav2の各サーバー・ノードの要素の調整と設定。
 * [bt_navigator.md](nav2/bt_navigator.md): ビヘイビアツリー（ナビゲーション全体の頭脳）のパラメータ調整
 * [waypoint_follower.md](nav2/waypoint_follower.md): ウェイポイント追従サーバーのパラメータ調整
 * [velocity_smoother.md](nav2/velocity_smoother.md): 速度平滑化ノード（急発進・急ブレーキ防止）のパラメータ調整
-* [prestop_node.md](nav2/prestop_node.md): 衝突防止・安全停止ノードのパラメータ調整
 
 ---
 

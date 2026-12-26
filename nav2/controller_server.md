@@ -1,54 +1,123 @@
-# ローカルプランナー / コントローラサーバー (controller_server)
+# controller_server（ローカルプランナー）のパラメータ
 
-プランナーサーバーが生成したグローバルパス（全体経路）に沿って、ロボットが実際にどう動くか（速度と角速度）を計算するノードです。センサー情報から周囲の障害物を避けつつ、経路に追従するための「ローカルパス」をリアルタイムに生成します。
+`controller_server` は、グローバルパスに沿って走るための速度指令（`cmd_vel`）を計算するノードです。ROS 1 の `move_base` でいうローカルプランナーにあたります。
 
-ORNE-boxではプラグインとして **`DWBLocalPlanner`** を使用しています。
+Nav2 では、ローカルプランナーをプラグインとして選べます。DWB のほかに、Regulated Pure Pursuit や MPPI などがあります。ここでは **DWB**（`dwb_core::DWBLocalPlanner`）を使うことを前提に説明します。他のプランナーを使う場合は、`FollowPath` の中のパラメータが変わります。
 
-## 基本パラメータ
+## パラメータの説明（[参考：Controller Server](https://docs.nav2.org/configuration/packages/configuring-controller-server.html)、[参考：DWB](https://docs.nav2.org/configuration/packages/configuring-dwb-controller.html)）
 
-`nav2_params.yaml` 内の `controller_server` 名前空間で定義されています。
+*default* は ROS 2 Humble のソースコードの初期値です。初期値のままでは走れないものは、Nav2 付属の `nav2_params.yaml`（Humble 版）の値を *サンプル* として併記します。
 
-### 🌟 重要なパラメータ（調整の頻度：高）
+### controller_server 全体
+#### `controller_frequency`
+- **意味**: 速度指令を計算する周波数(Hz) *(default: 20.0)*
+#### `failure_tolerance`
+- **意味**: 有効な速度指令を計算できない状態を、何秒まで許すか(s) *(default: 0.0, サンプル: 0.3)*
 
-#### 1. ゴール到達判定 (`goal_checker`)
-ロボットが目標地点に到達したとみなす条件です。
-*   **`xy_goal_tolerance`** (デフォルト値: 0.25)
-    *   意味: 目標地点に対する距離の許容誤差(m)。
-*   **`yaw_goal_tolerance`** (デフォルト値: 0.2)
-    *   意味: 目標地点に対する角度の許容誤差(rad)。
+### progress_checker（スタック判定）
+#### `required_movement_radius`
+- **意味**: 「進んでいる」とみなすために必要な移動距離(m) *(default: 0.5)*
+#### `movement_time_allowance`
+- **意味**: 上の距離を進むまでに許す時間(s) *(default: 10.0)*
 
-#### 2. DWBローカルプランナーの速度・加速度設定 (`FollowPath`)
-ロボットの運動性能に関する制限です。
-*   **`max_vel_x`** (デフォルト値: 0.5) / **`min_vel_x`** (デフォルト値: -0.5)
-    *   意味: 前進の最大・最小速度(m/s)。
-*   **`max_vel_theta`** (デフォルト値: 1.0)
-    *   意味: 最大回転速度(rad/s)。
-*   **`acc_lim_x`** (デフォルト値: 2.5) / **`decel_lim_x`** (デフォルト値: -2.5)
-    *   意味: 前進の最大加速度と最大減速度(m/s^2)。
-*   **`sim_time`** (デフォルト値: 1.7)
-    *   意味: ローカルパスをどれくらい先までフォワードシミュレーションするかの時間(s)。
+### goal_checker（ゴール到達判定）
+#### `xy_goal_tolerance`
+- **意味**: ゴールに到達したとみなす、距離の許容誤差(m) *(default: 0.25)*
+#### `yaw_goal_tolerance`
+- **意味**: ゴールに到達したとみなす、向きの許容誤差(rad) *(default: 0.25)*
+#### `stateful`
+- **意味**: 一度距離の条件を満たしたら、その後は向きだけを判定するかどうか *(default: true)*
 
-#### 3. 評価関数（Critics）の重み設定 (`FollowPath`内)
-生成したローカルパスの良し悪しを採点するための重み付けパラメータです。ROS 1時代の `pdist_scale` や `occdist_scale` 等をさらに細分化したものになります。
-*   **`PathDist.scale`** (デフォルト値: 32.0)
-    *   意味: グローバルパスにどれだけ忠実に追従するかの重み。
-*   **`PathAlign.scale`** (デフォルト値: 24.0)
-    *   意味: ロボットの向きをグローバルパスの方向にどれだけ合わせるかの重み。
-*   **`GoalDist.scale`** (デフォルト値: 24.0) / **`GoalAlign.scale`** (デフォルト値: 24.0)
-    *   意味: ローカルな目標地点への近さと向きの重み。
-*   **`BaseObstacle.scale`** (デフォルト値: 0.01)
-    *   意味: 障害物からどれだけ距離を取るかの重み。
-*   **`RotateToGoal.scale`** (デフォルト値: 32.0)
-    *   意味: ゴール到達時の回転動作に関する重み。
+### FollowPath（DWB）
+#### `max_vel_x` / `min_vel_x`
+- **意味**: 前後方向の最大/最小速度(m/s) *(default: 0.0, サンプル: 0.26 / 0.0)*
+#### `max_speed_xy`
+- **意味**: 並進速度の大きさの上限(m/s) *(default: 0.0, サンプル: 0.26)*
+#### `max_vel_theta`
+- **意味**: 最大回転速度(rad/s) *(default: 0.0, サンプル: 1.0)*
+#### `acc_lim_x` / `decel_lim_x`
+- **意味**: 前後方向の最大加速度/減速度(m/s^2)。減速度は負の値で書く *(default: 0.0, サンプル: 2.5 / -2.5)*
+#### `acc_lim_theta` / `decel_lim_theta`
+- **意味**: 回転方向の最大加速度/減速度(rad/s^2)。減速度は負の値で書く *(default: 0.0, サンプル: 3.2 / -3.2)*
+#### `sim_time`
+- **意味**: 軌道を何秒先までシミュレーションするか(s) *(default: 1.7)*
+#### `vx_samples` / `vtheta_samples`
+- **意味**: 前後速度/回転速度の候補をいくつ試すか *(default: 20 / 20)*
+#### `critics`
+- **意味**: 軌道の候補を採点する評価関数（Critic）のリスト
+#### `<Critic名>.scale`
+- **意味**: 各 Critic の重み *(default: 1.0)*
 
-### 🔧 その他の基本パラメータ
+| Critic | 何を評価するか | サンプルの重み |
+| :--- | :--- | :--- |
+| `PathDist` | グローバルパスに近いか | 32.0 |
+| `PathAlign` | グローバルパスに向きが沿っているか | 32.0 |
+| `GoalDist` | ローカルの目標に近いか | 24.0 |
+| `GoalAlign` | ローカルの目標の方を向いているか | 24.0 |
+| `BaseObstacle` | コストの高い場所を避けているか | 0.02 |
+| `RotateToGoal` | ゴール付近で、止まってから向きを合わせるか | 32.0 |
+| `Oscillation` | 前後・左右の往復を繰り返していないか | （指定なし） |
 
-*   **`controller_frequency`** (デフォルト値: 20.0)
-    *   意味: 速度指令（cmd_vel）を計算・出力する周波数(Hz)。
-*   **`use_realtime_priority`** (デフォルト値: false)
-    *   意味: OSのプロセス優先度を上げて、制御周期の乱れを防ぐための設定です。
-*   **スタック判定 (`progress_checker`)**
-    *   **`required_movement_radius`** (デフォルト値: 0.5) / **`movement_time_allowance`** (デフォルト値: 10.0)
-        *   意味: 進捗がないと判定される条件です。
-*   **`use_sim_time`** (デフォルト値: False)
-    *   意味: シミュレーション内の時間を使用するかどうか。実機を動かす場合は `False` にします。
+---
+
+## パラメータ調整/設定
+
+次の順に調整するのがお勧めです。一度に変えるのは1つだけにして、同じコースで比べてください。
+
+1. 速度・加速度を機体に合わせる
+2. `critics` と重みで、パスへの追従と障害物回避のバランスを決める
+3. `goal_checker` で、止まり方を決める
+
+### 1. 速度・加速度
+- `max_vel_x`, `max_speed_xy`, `max_vel_theta`  
+初期値は 0 なので、**必ず yaml に書いてください。** `max_vel_x` だけを上げても、`max_speed_xy` が小さいままだと速くなりません。2つを一緒に変えます。
+
+- `acc_lim_x`, `decel_lim_x`, `acc_lim_theta`, `decel_lim_theta`  
+実機が出せる値に合わせます。実機より大きくすると、計算どおりに動けず、パスから外れやすくなります。
+
+- `sim_time`  
+大きくすると先まで見て滑らかに動きますが、計算量が増えます。また、狭い場所では先の軌道が障害物に当たり、選べる軌道が減ります。小さくすると細かく動けますが、障害物への反応が遅れます。
+<!-- TODO(画像): sim_time を 1.0 / 1.7 / 3.0 にしたときのローカルパス（シミュレータの RViz、GIF） -->
+
+### 2. critics と重み
+**どの Critic を使うかで、ロボットの挙動が決まります。** まずサンプルの構成で走らせ、足りない動きに合わせて重みを変えてください。
+
+| 実機での様子 | 試すこと |
+| :--- | :--- |
+| グローバルパスから外れる | `PathDist.scale`, `PathAlign.scale` を上げる |
+| パスにこだわり、障害物を避けない | `PathDist.scale`, `PathAlign.scale` を下げる |
+| 障害物に近づきすぎる | `BaseObstacle.scale` を少しずつ上げる（例: 0.02 → 0.04） |
+| 細い道に入りたがらない | `BaseObstacle.scale` を下げる |
+
+ただし、障害物の避け方はコストマップの影響も大きく受けます。重みを大きく変える前に、[costmap.md](costmap.md) の `inflation_radius` を確認してください。
+
+- ❗ ロボットがカクカク動く  
+実機では、調整が足りないと動きがカクカクすることがありました。次の順に確認してください。
+  1. ターミナルに `Control loop missed its desired rate` が出ていないか。出ていれば計算が間に合っていないので、`controller_frequency`、`vx_samples`、`vtheta_samples`、`sim_time` のどれかを下げます。
+  2. 加速度の設定が、実機に対して大きすぎないか。
+  3. `velocity_smoother` の設定が合っているか（[velocity_smoother.md](velocity_smoother.md)）。
+<!-- TODO(確認): 実際に効いたパラメータが分かったら追記する -->
+<!-- TODO(動画): カクカクした走行と、調整後の走行の比較 -->
+
+### 3. goal_checker
+- `xy_goal_tolerance`, `yaw_goal_tolerance`  
+waypoint を通過点として走るだけなら、大きめにすると止まらずに進めます。
+**つくばチャレンジの一時停止のように、決まった場所で止まりたい場合は、`xy_goal_tolerance` を小さくしてください。**
+  - ❗ 何が問題か？  
+  たとえば `2.0` にすると、waypoint の 2 m 手前でも「到達した」と判定されます。最後の waypoint ならそこで止まり、途中の waypoint なら次へ進みます。
+  - 調整の手順  
+  `0.5` 程度から始め、停止位置を測りながら小さくします。小さくしすぎると、自己位置推定の誤差で到達と判定されず、ゴール付近で動き続けることがあります。
+  - `FollowPath` の中にも同じ名前の `xy_goal_tolerance` がありますが、こちらは `RotateToGoal` が使う別の値です。到達判定を変えるときは `goal_checker` 側を変更します。  
+<!-- TODO(写真): xy_goal_tolerance が 2.0 のときと 0.5 のときの停止位置（実機） -->
+
+### 4. progress_checker
+- `required_movement_radius`, `movement_time_allowance`  
+`movement_time_allowance` の間に `required_movement_radius` 以上進まないと、スタックと判定されます。人が通り過ぎるのを待つような場面で失敗と判定される場合は、`movement_time_allowance` を大きくします。
+
+---
+
+他の調整↓
+- [costmap のパラメータ](costmap.md)
+- [planner_server のパラメータ](planner_server.md)
+- [velocity_smoother のパラメータ](velocity_smoother.md)
+- [behavior_server のパラメータ](behavior_server.md)

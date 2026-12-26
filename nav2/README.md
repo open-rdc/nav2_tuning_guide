@@ -19,8 +19,7 @@ Nav2は，地図，自己位置推定，センサ情報をもとに，経路計�
 ## 目次
 
 ### Costmap（コストマップ）
-* [global_costmap.md](global_costmap.md): 全体地図に基づくグローバルコストマップ
-* [local_costmap.md](local_costmap.md): センサ情報に基づく周辺ローカルコストマップ
+* [costmap.md](costmap.md): コストマップ（local / global）
 
 ### Planning（経路計画・全体管理）
 * [planner_server.md](planner_server.md): プランナーサーバー（全体経路生成）
@@ -30,7 +29,6 @@ Nav2は，地図，自己位置推定，センサ情報をもとに，経路計�
 * [controller_server.md](controller_server.md): コントローラサーバー（軌道追従・障害物回避）
 * [smoother_server.md](smoother_server.md): パス平滑化サーバー
 * [velocity_smoother.md](velocity_smoother.md): 速度平滑化ノード（急発進・急ブレーキ防止）
-* [prestop_node.md](prestop_node.md): 衝突防止・安全停止ノード
 * [behavior_server.md](behavior_server.md): リカバリー・振る舞いサーバー（脱出動作など）
 
 ### Waypoint（ウェイポイント走行）
