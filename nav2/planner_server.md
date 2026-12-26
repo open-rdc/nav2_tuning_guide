@@ -51,7 +51,17 @@ A\* の方が計算量は少なくなります。広い地図で計算が間に�
 - `tolerance`  
 デフォルト値で問題ありません。ゴールが障害物と重なって経路が引けないときは、この値を大きくするより、waypoint の位置を直してください。
 
-<!-- TODO(画像): 同じゴールに対して、良いパス（道の中央）と悪いパス（遠回り）を並べた RViz のスクリーンショット -->
+パスの位置は、プランナーのパラメータよりも global costmap の `inflation_radius` で大きく変わります。下はシミュレータで、同じ曲がり角を `inflation_radius` だけ変えて走らせたときのパスです。`0.2` では壁の角のすぐ横を斜めに抜けますが、`1.0` では道の中央を通ってから曲がります。ただし、大きくしすぎると細い道を避けて別ルートに進みます（[costmap の inflation_layer](costmap.md#3-inflation_layer)）。
+
+| `inflation_radius: 0.2` | `inflation_radius: 1.0` |
+| :---: | :---: |
+| <img src="images/global_inflation_0.2.png" width="350"> | <img src="images/global_inflation_1.0.png" width="350"> |
+
+起動したまま値を変えて試せます。
+
+```bash
+ros2 param set /global_costmap/global_costmap inflation_layer.inflation_radius 1.0
+```
 
 ---
 

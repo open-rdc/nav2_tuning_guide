@@ -177,7 +177,9 @@ gimp <地図名>.pgm
 画像の拡大縮小や切り抜きはしないでください。`.yaml` の解像度や原点と合わなくなります。  
 壁や柱など、実際にある物まで消さないように注意してください。
 
-<!-- TODO(画像): ゴミを消す前と後の地図 -->
+| 消す前（赤丸がゴミ） | 消した後 |
+| :---: | :---: |
+| <img src="images/map_cleanup_before.png" width="350"> | <img src="images/map_cleanup_after.png" width="350"> |
 
 ---
 
