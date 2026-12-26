@@ -1,41 +1,88 @@
-# ビヘイビアツリーナビゲーター (bt_navigator)
+# bt_navigator（ナビゲーション全体の流れ）のパラメータ
 
-Nav2の「頭脳」とも言える非常に重要なノードです。
+`bt_navigator` は、「経路を引く → 走る → 失敗したら復帰する」という全体の流れを管理するノードです。流れは **Behavior Tree（BT）** という XML ファイルに書きます。
 
-プランナー（経路計画）、コントローラ（軌道追従）、ビヘイビア（リカバリー動作）などの各モジュールを、「どの順番で、どんな条件で呼び出すか」という全体の行動ルールを **Behavior Tree（ビヘイビアツリー：行動木）** を用いて統括・実行します。
+## パラメータの説明（[参考：BT Navigator](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/configuring_bt_navigator/)）
 
-## 基本パラメータ
+*default* は ROS 2 Humble のソースコードの初期値です。
 
-`nav2_params.yaml` 内の `bt_navigator` および関連する名前空間で定義されています。
+#### `default_nav_to_pose_bt_xml`
+- **意味**: 1つのゴールへ走るときに使う BT のファイル *(default: Nav2 付属の XML)*
+#### `default_nav_through_poses_bt_xml`
+- **意味**: 複数の点を通って走るときに使う BT のファイル *(default: Nav2 付属の XML)*
+#### `always_reload_bt_xml`
+- **意味**: ゴールを受け取るたびに XML を読み直すかどうか *(default: false)*
+#### `bt_loop_duration`
+- **意味**: BT を評価する周期(ms) *(default: 10)*
+#### `default_server_timeout`
+- **意味**: 各サーバーの応答を待つ時間(ms) *(default: 20)*
+#### `plugin_lib_names`
+- **意味**: BT で使うノードのライブラリ名 *(default: Nav2 標準のもの一式)*
 
-### 🌟 全体の動作を決定する重要なパラメータ（調整の頻度：高）
+---
 
-*   **`default_nav_to_pose_bt_xml`** / **`default_nav_through_poses_bt_xml`**
-    *   意味: ナビゲーションの「行動ルール」が記述されたXMLファイルのパスを指定します。
-    *   **調整のコツ:** 現在は `navigate_w_replanning_and_recovery.xml`（一定周期で経路を再計算しつつ、失敗時はリカバリー動作を行う標準的で強力なツリー）が指定されています。もしロボットの根本的な動き方（例：「絶対にリカバリー動作をしないツリー」など）を変えたい場合は、ここを別のXMLファイルに変更します。
-    *   ⚠️ **注意点:** 現在 `/home/takumi/ros2_ws/...` のように **絶対パス** で指定されています。別のPCや異なるユーザー名の環境にコードを移行した際にエラーになる原因となるため、可能であればパッケージディレクトリからの相対パス（`pkg_dir/path/to/xml` などをlaunchファイル側で処理する形）にしておくか、環境移行時に書き換えることを忘れないようにしてください。
-*   **`always_reload_bt_xml`** (デフォルト値: false)
-    *   意味: ナビゲーションのリクエストが来るたびに、XMLファイルを読み込み直すかどうか。
-    *   **調整のコツ:** ツリーの挙動を調整（デバッグ）している最中は `true` にしておくと、いちいちノードを再起動しなくてもXMLの変更が即座に反映されるため非常に便利です。本番環境（津田沼チャレンジ本番など）ではパフォーマンスと安定性のために `false` にします。
-*   **`bt_loop_duration`** (デフォルト値: 10)
-    *   意味: ビヘイビアツリーの状態を評価する周期（ミリ秒）。`10` の場合、100Hz（1秒間に100回）という高速でツリーの状態（条件を満たしているか、どのアクションを実行するか）を確認・更新します。
+## BT の読み方
 
-### 💻 デバッグ・可視化ツール (Groot) 関連のパラメータ
+```xml
+<RecoveryNode number_of_retries="6">            <!-- 失敗したら復帰し、6回までやり直す -->
+  <PipelineSequence>
+    <RateController hz="1.0">                   <!-- 1秒に1回、経路を引き直す -->
+      <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+    </RateController>
+    <FollowPath path="{path}" controller_id="FollowPath"/>   <!-- 経路に沿って走る -->
+  </PipelineSequence>
+  <ReactiveFallback>
+    <GoalUpdated/>                              <!-- 新しいゴールが来たら復帰をやめる -->
+    <Wait wait_duration="5"/>                   <!-- 復帰動作 -->
+  </ReactiveFallback>
+</RecoveryNode>
+```
+説明のために簡略化しています。実際には、標準の XML をコピーして変更してください。
 
-*   **`navigate_to_pose.enable_groot_monitoring`** (デフォルト値: false)
-    *   意味: **Groot** というビヘイビアツリー可視化ツールとの通信を有効にするかどうか。
-    *   **調整のコツ:** `true` にして Groot を起動すると、ロボットが「現在ツリーのどの部分（通常走行中なのか、リカバリー中なのか等）を実行しているか」をGUI上でリアルタイムに確認できます。自律走行が謎のストップをした原因を探る際に非常に強力です。
-*   **`navigate_to_pose.groot_server_port`** (デフォルト値: 1667)
-    *   意味: Grootと通信するためのポート番号です。
+## パラメータ調整/設定
 
-### 🔧 その他の基本パラメータ・プラグイン群
+- `RateController` の `hz`（BT の中）  
+グローバルパスを引き直す周期です。大きくすると、道がふさがったときに早く別の道へ切り替わります。その反面、**一瞬だけ映った障害物にも反応し、経路が頻繁に変わります。**  
+坂道などを誤って障害物と判断し、別ルートに進んでしまう場合は、先に [costmap.md](costmap.md) で誤検出を減らしてください。それでも残るときに、`1.0` → `0.5` のように下げて比べます。
 
-*   **`global_frame`** (デフォルト値: map) / **`robot_base_frame`** (デフォルト値: base_link) / **`odom_topic`** (デフォルト値: /odom)
-    *   意味: ナビゲーション全体で基準となる座標系とオドメトリトピックの設定です。
-*   **`default_server_timeout`** (デフォルト値: 20) / **`default_cancel_timeout`** (デフォルト値: 50)
-    *   意味: 各アクションサーバーへのリクエストやキャンセル時のタイムアウト時間です。
-*   **`plugin_lib_names`**
-    *   意味: ビヘイビアツリー（XML）内で使用するすべてのアクションや条件判定のC++プラグイン名です。
-    *   **調整のコツ:** 基本的に触る必要はありませんが、自作のカスタムBTノード（独自のリカバリー動作など）を作成してXMLに追加した場合は、このリストにもそのプラグイン名を追記する必要があります。
-*   **`use_sim_time`** (デフォルト値: False)
-    *   意味: シミュレーション内の時間を使用するかどうか。実機を動かす場合は `False` にします（`bt_navigator_navigate_to_pose_rclcpp_node` の設定も同様です）。
+- `number_of_retries`（一番外側の `RecoveryNode`）  
+復帰をやり直す回数です。人が多く、途中で失敗して終わってしまう場合は増やします。
+
+- `default_nav_to_pose_bt_xml`, `default_nav_through_poses_bt_xml`  
+  - ❗ `/home/ユーザー名/...` のような絶対パスを書くと、別の PC で動きません。launch ファイルで `get_package_share_directory()` を使って渡してください。
+  - ❗ launch から渡した値が、yaml の値を上書きすることがあります。どのファイルが使われているかは、次のコマンドで確認できます。
+
+```bash
+ros2 param get /bt_navigator default_nav_to_pose_bt_xml
+```
+
+- `always_reload_bt_xml`  
+BT を調整している間は `true` にすると、再起動せずに変更を試せます。本番では `false` に戻します。
+
+- `plugin_lib_names`  
+BT に新しいノードを足したときは、ここにも追加します。足りないと、BT を読み込むときにエラーになります。
+
+### 調整の手順
+1. 標準の BT で走らせ、止まった場面を記録する。
+2. 止まった原因を分ける。
+
+| 原因 | 変えるところ |
+| :--- | :--- |
+| 経路が引けない | [planner_server.md](planner_server.md)、[costmap.md](costmap.md) |
+| 経路はあるが進めない | [controller_server.md](controller_server.md) |
+| 復帰動作が環境に合わない | BT の復帰動作（[behavior_server.md](behavior_server.md)） |
+| 復帰の途中で諦める | `number_of_retries` |
+
+3. BT を変えるときも、1か所ずつにする。
+
+### 合格の目安
+- 障害物がない場所で、経路が何度も切り替わらない。
+- 道がふさがったときに、待つか、別の道に切り替えるかが、意図どおりになる。
+
+<!-- TODO(画像): 使っている BT を Groot で開いた図 -->
+
+---
+
+他の調整↓
+- [behavior_server のパラメータ](behavior_server.md)
+- [waypoint_follower のパラメータ](waypoint_follower.md)

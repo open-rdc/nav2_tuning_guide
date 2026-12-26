@@ -19,7 +19,7 @@
 | 細い道を避けて、遠回りのルートを選ぶ | global |
 | パスは引けているのに、細い道の途中で止まる | local |
 
-## パラメータの説明（[参考：Costmap 2D](https://docs.nav2.org/configuration/packages/configuring-costmaps.html)）
+## パラメータの説明（[参考：Costmap 2D](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/)）
 
 *default* は ROS 2 Humble のソースコードの初期値です。
 
@@ -157,6 +157,12 @@ obstacle_layer:
 | 1.0 | 10.0 | 20.0 |
 | :---: | :---: | :---: |
 | <img src="images/cost_scaling_1.png" width="200"> | <img src="images/cost_scaling_10.png" width="200"> | <img src="images/cost_scaling_20.png" width="200"> |
+
+### 合格の目安
+- RViz の footprint が、実機の大きさと一致している。
+- 人が前に立つとすぐに載り、離れると消える。
+- コースの一番高い場所と低い場所の両方で、障害物が載る。
+- 一番細い道の中央にコストの低い部分が残り、グローバルパスが通る。
 
 ---
 

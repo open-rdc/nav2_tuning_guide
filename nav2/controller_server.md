@@ -4,7 +4,7 @@
 
 Nav2 では、ローカルプランナーをプラグインとして選べます。DWB のほかに、Regulated Pure Pursuit や MPPI などがあります。ここでは **DWB**（`dwb_core::DWBLocalPlanner`）を使うことを前提に説明します。他のプランナーを使う場合は、`FollowPath` の中のパラメータが変わります。
 
-## パラメータの説明（[参考：Controller Server](https://docs.nav2.org/configuration/packages/configuring-controller-server.html)、[参考：DWB](https://docs.nav2.org/configuration/packages/configuring-dwb-controller.html)）
+## パラメータの説明（[参考：Controller Server](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/controller_server/)、[参考：DWB](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/)）
 
 *default* は ROS 2 Humble のソースコードの初期値です。初期値のままでは走れないものは、Nav2 付属の `nav2_params.yaml`（Humble 版）の値を *サンプル* として併記します。
 
@@ -94,8 +94,8 @@ Nav2 では、ローカルプランナーをプラグインとして選べます
 - ❗ ロボットがカクカク動く  
 実機では、調整が足りないと動きがカクカクすることがありました。次の順に確認してください。
   1. ターミナルに `Control loop missed its desired rate` が出ていないか。出ていれば計算が間に合っていないので、`controller_frequency`、`vx_samples`、`vtheta_samples`、`sim_time` のどれかを下げます。
-  2. 加速度の設定が、実機に対して大きすぎないか。
-  3. `velocity_smoother` の設定が合っているか（[velocity_smoother.md](velocity_smoother.md)）。
+  2. `velocity_smoother` の加速度と、`acc_lim_x`、`acc_lim_theta` がそろっているか（[velocity_smoother.md](velocity_smoother.md)）。
+  3. 加速度の設定が、実機に対して大きすぎないか。
 <!-- TODO(確認): 実際に効いたパラメータが分かったら追記する -->
 <!-- TODO(動画): カクカクした走行と、調整後の走行の比較 -->
 
@@ -114,10 +114,17 @@ waypoint を通過点として走るだけなら、大きめにすると止ま�
 - `required_movement_radius`, `movement_time_allowance`  
 `movement_time_allowance` の間に `required_movement_radius` 以上進まないと、スタックと判定されます。人が通り過ぎるのを待つような場面で失敗と判定される場合は、`movement_time_allowance` を大きくします。
 
+### 合格の目安
+- 直線で左右に蛇行せず、グローバルパスに沿って走る。
+- 曲がり角でパスから大きく外れない。
+- 一番細い道を、止まらずに通れる。
+- 止まりたい waypoint で、3回とも許容範囲内に止まる。
+
 ---
 
 他の調整↓
 - [costmap のパラメータ](costmap.md)
 - [planner_server のパラメータ](planner_server.md)
 - [velocity_smoother のパラメータ](velocity_smoother.md)
+- [警告・エラーの対処](nav2_roswarn.md)
 - [behavior_server のパラメータ](behavior_server.md)

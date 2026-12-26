@@ -30,16 +30,17 @@ rosbagを活用してパラメータを調整します。
 
 ### Nav2（経路計画・ナビゲーション）
 
-Nav2の各サーバー・ノードの要素の調整と設定。
+まず [nav2/README.md](nav2/README.md) で、調整の順番と合格の目安を確認してください。
 
 * [costmap.md](nav2/costmap.md): コストマップ（local / global）のパラメータ調整
-* [planner_server.md](nav2/planner_server.md): プランナーサーバー（全体経路生成）のパラメータ調整
-* [controller_server.md](nav2/controller_server.md): コントローラサーバー（軌道追従・障害物回避）のパラメータ調整
-* [behavior_server.md](nav2/behavior_server.md): リカバリー・振る舞いサーバー（脱出動作）のパラメータ調整
-* [smoother_server.md](nav2/smoother_server.md): パス平滑化サーバーのパラメータ調整
-* [bt_navigator.md](nav2/bt_navigator.md): ビヘイビアツリー（ナビゲーション全体の頭脳）のパラメータ調整
-* [waypoint_follower.md](nav2/waypoint_follower.md): ウェイポイント追従サーバーのパラメータ調整
-* [velocity_smoother.md](nav2/velocity_smoother.md): 速度平滑化ノード（急発進・急ブレーキ防止）のパラメータ調整
+* [planner_server.md](nav2/planner_server.md): グローバルプランナーのパラメータ調整
+* [controller_server.md](nav2/controller_server.md): ローカルプランナーのパラメータ調整
+* [velocity_smoother.md](nav2/velocity_smoother.md): 速度の平滑化のパラメータ調整
+* [smoother_server.md](nav2/smoother_server.md): パスの平滑化のパラメータ調整
+* [behavior_server.md](nav2/behavior_server.md): リカバリ動作のパラメータ調整
+* [bt_navigator.md](nav2/bt_navigator.md): ナビゲーション全体の流れ（Behavior Tree）の調整
+* [waypoint_follower.md](nav2/waypoint_follower.md): waypoint 走行のパラメータ調整
+* [nav2_roswarn.md](nav2/nav2_roswarn.md): 警告・エラーが出たときの問題と対処法
 
 ---
 
