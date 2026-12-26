@@ -1,8 +1,22 @@
 # planner_server（グローバルプランナー）のパラメータ
 
-`planner_server` は、global costmap をもとに、ゴールまでの経路（グローバルパス）を計算するノードです。ここでは `nav2_navfn_planner/NavfnPlanner` を使うことを前提に説明します。
+`planner_server` は、global costmap をもとに、ゴールまでの経路（グローバルパス）を計算するノードです。
 
-**実機では、ここのパラメータを変えても大きな違いは分かりませんでした。** 経路が思いどおりにならないときは、先に [costmap.md](costmap.md) の global 側を調整してください。
+## プランナーの種類
+
+経路の計算方法は、プラグインとして選べます。ここでは、標準でよく使われる **NavFn** を前提に説明します。
+
+NavFn は、地図をマス目として扱い、ゴールからの距離とコストをもとに、通りやすくて短い経路を探すプランナーです。ROS 1 の `navfn` を引き継いだもので、探索にはダイクストラ法か A\* を使います。
+
+| プラグイン | 特徴 |
+| :--- | :--- |
+| `nav2_navfn_planner/NavfnPlanner` | 標準的で設定が少ない。ロボットの形や向きは考えない |
+| `nav2_smac_planner/SmacPlanner2D` | A\* で探索する。コストの効き方などを細かく設定できる |
+| `nav2_smac_planner/SmacPlannerHybrid` | 最小旋回半径と向きを考える。車のように、その場で回れないロボット向け |
+| `nav2_smac_planner/SmacPlannerLattice` | あらかじめ用意した動きの組み合わせで経路を作る。特殊な形や動きのロボット向け |
+| `nav2_theta_star_planner/ThetaStarPlanner` | マス目の向きに縛られず、直線の多い経路を作る |
+
+その場で回転できる orne-box のようなロボットなら、まず NavFn で十分です。
 
 ## パラメータの説明（[参考：Planner Server](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/configuring_planner_server/)、[参考：NavFn](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn/)）
 
@@ -23,29 +37,19 @@
 
 ## パラメータ調整/設定
 
+基本的に、大きな変更は必要ないと思います。通る道を変えたいときは、[costmap.md](costmap.md) の global 側を調整する方が効果的です。
+
 - `expected_planner_frequency`  
-**この値を上げても、経路の引き直しは速くなりません。** 警告を出す基準に使われるだけです。引き直しの周期は、Behavior Tree の `RateController` で決まります（[bt_navigator.md](bt_navigator.md)）。
+警告を出す基準の値です。上げても、経路の引き直しは速くなりません。引き直しの周期は Behavior Tree で決まります（[bt_navigator.md](bt_navigator.md)）。
 
 - `use_astar`  
-A\* の方が計算量は少なくなりますが、経路は大きく変わりません。計算が間に合わない場合に試してください。
+A\* の方が計算量は少なくなります。広い地図で計算が間に合わないときに `true` にします。
 
 - `allow_unknown`  
-地図の外側や、地図にない場所を通る経路が引かれるときは `false` にします。`false` にして経路が引けなくなったら、地図の通路に未知領域（灰色）が残っていないか確認してください。
+地図の外側など、未知領域を通る経路が引かれるときは `false` にします。
 
 - `tolerance`  
-ゴールが障害物と重なって経路が引けない場合に大きくします。ただし、waypoint の位置がずれているだけなら、waypoint の方を直してください。
-
-### 調整の手順
-1. ロボットを止めたまま、RViz の `2D Goal Pose` でゴールを指定する。
-2. グローバルパスが、通ってほしい道に引かれるか見る。
-3. 結果に合わせて対処する。
-
-| グローバルパスの様子 | 対処 |
-| :--- | :--- |
-| 通りたい道を避けて遠回りする | global の `inflation_radius` を下げる。地図のゴミを消す |
-| 壁に近すぎる | global の `inflation_radius` を上げる、または `cost_scaling_factor` を下げる |
-| 地図の外を通る | `allow_unknown: false` にする |
-| まったく引かれない | ゴールや自己位置が障害物と重なっていないか確認する |
+デフォルト値で問題ありません。ゴールが障害物と重なって経路が引けないときは、この値を大きくするより、waypoint の位置を直してください。
 
 <!-- TODO(画像): 同じゴールに対して、良いパス（道の中央）と悪いパス（遠回り）を並べた RViz のスクリーンショット -->
 

@@ -46,12 +46,6 @@
 
   間隔は `xy_goal_tolerance` より十分に広くしてください。狭いと、着いた瞬間に次の waypoint も到達と判定されます。
 
-### 調整の手順
-1. RViz で global costmap に waypoint を重ね、すべてコストの低い場所にあるか確認する。
-2. `stop_on_failure: true` で走らせ、失敗する waypoint を見つける。
-3. waypoint の位置を直し、直らなければコストマップを調整する。
-4. すべて通れるようになってから、本番に合わせて `stop_on_failure` を決める。
-
 <!-- TODO(画像): global costmap に waypoint を重ねた RViz（良い置き方と悪い置き方） -->
 <!-- TODO(動画): 走行の早送り（過去に撮ったものがあれば） -->
 

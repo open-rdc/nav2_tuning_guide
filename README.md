@@ -30,14 +30,13 @@ rosbagを活用してパラメータを調整します。
 
 ### Nav2（経路計画・ナビゲーション）
 
-まず [nav2/README.md](nav2/README.md) で、調整の順番を確認してください。
+症状から探したいときは [nav2/README.md](nav2/README.md) を見てください。
 
 * [costmap.md](nav2/costmap.md): コストマップ（local / global）のパラメータ調整
 * [planner_server.md](nav2/planner_server.md): グローバルプランナーのパラメータ調整
 * [controller_server.md](nav2/controller_server.md): ローカルプランナーのパラメータ調整
-* [velocity_smoother.md](nav2/velocity_smoother.md): 速度の平滑化のパラメータ調整
-* [smoother_server.md](nav2/smoother_server.md): パスの平滑化のパラメータ調整
-* [behavior_server.md](nav2/behavior_server.md): リカバリ動作のパラメータ調整
+* [smoother.md](nav2/smoother.md): パスと速度の平滑化のパラメータ調整
+* [behavior_server.md](nav2/behavior_server.md): リカバリ動作の紹介
 * [bt_navigator.md](nav2/bt_navigator.md): ナビゲーション全体の流れ（Behavior Tree）の調整
 * [waypoint_follower.md](nav2/waypoint_follower.md): waypoint 走行のパラメータ調整
 * [nav2_roswarn.md](nav2/nav2_roswarn.md): 警告・エラーが出たときの問題と対処法

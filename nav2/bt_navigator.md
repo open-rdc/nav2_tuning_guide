@@ -39,46 +39,70 @@
 ```
 説明のために簡略化しています。実際には、標準の XML をコピーして変更してください。
 
-## パラメータ調整/設定
+---
 
-- `RateController` の `hz`（BT の中）  
-グローバルパスを引き直す周期です。大きくすると、道がふさがったときに早く別の道へ切り替わります。その反面、**一瞬だけ映った障害物にも反応し、経路が頻繁に変わります。**  
-坂道などを誤って障害物と判断し、別ルートに進んでしまう場合は、先に [costmap.md](costmap.md) で誤検出を減らしてください。それでも残るときに、`1.0` → `0.5` のように下げて比べます。
+## BT の例（orne-box の2つのブランチ）
 
-- `number_of_retries`（一番外側の `RecoveryNode`）  
-復帰をやり直す回数です。人が多く、途中で失敗して終わってしまう場合は増やします。
+同じ orne-box でも、目的によって BT が違います。右は、先輩がつくばチャレンジで使ったものです。`humble-devel` にも同じ BT が入っています。
 
-- `default_nav_to_pose_bt_xml`, `default_nav_through_poses_bt_xml`  
-  - ❗ `/home/ユーザー名/...` のような絶対パスを書くと、別の PC で動きません。launch ファイルで `get_package_share_directory()` を使って渡してください。
-  - ❗ launch から渡した値が、yaml の値を上書きすることがあります。どのファイルが使われているかは、次のコマンドで確認できます。
+| | `humble/tsudanuma0925_sakai` | `humble/tsukuba2026` |
+| :--- | :--- | :--- |
+| ファイル | `navigate_w_replanning_and_recovery.xml` | `navigate_to_pose_w_replanning_and_recovery.xml` |
+| 経路の引き直し | 1秒に1回（`hz="1.0"`） | 1秒に2回（`hz="2.0"`） |
+| パスの平滑化 | なし | あり（`SmoothPath`） |
+| 走行に失敗したとき | local costmap を消して1回やり直してから、復帰動作へ | すぐに復帰動作へ |
+| 復帰動作 | コストマップを消す → 5秒待つ | コストマップを消す → 5秒待つ → 0.30 m 後退 |
+| 復帰の回数 | 6回まで | 999999回（実質無制限） |
 
-```bash
-ros2 param get /bt_navigator default_nav_to_pose_bt_xml
+`humble/tsukuba2026` の後退には、決められた範囲の中では後退しないという条件も付いています。これは標準の Nav2 にはない、自作の BT ノードです。
+
+## こうしたいときは、こう変える
+
+使う BT のファイルは、`play_waypoints_nav.launch.py` の `bt_file_name` で選びます。
+
+- **道がふさがったとき、早く別の道に切り替えたい**  
+`RateController` の `hz` を大きくします。その分 CPU 負荷が増え、一瞬映った障害物でも経路が変わりやすくなります。経路が頻繁に変わって困るときは、逆に小さくします。
+
+```xml
+<RateController hz="2.0">
 ```
 
-- `always_reload_bt_xml`  
-BT を調整している間は `true` にすると、再起動せずに変更を試せます。本番では `false` に戻します。
+- **途中で諦めずに、走り続けてほしい**  
+一番外側の `RecoveryNode` の回数を増やします。
 
-- `plugin_lib_names`  
-BT に新しいノードを足したときは、ここにも追加します。足りないと、BT を読み込むときにエラーになります。
+```xml
+<RecoveryNode number_of_retries="999999" name="NavigateRecovery">
+```
 
-### 調整の手順
-1. 標準の BT で走らせ、止まった場面を記録する。
-2. 止まった原因を分ける。
+- **待っても進めないとき、後退してほしい**  
+復帰動作の最後に `BackUp` を足します。`ForceSuccess` で囲むと、後ろに障害物があって下がれなくても、走行をやり直します。
 
-| 原因 | 変えるところ |
-| :--- | :--- |
-| 経路が引けない | [planner_server.md](planner_server.md)、[costmap.md](costmap.md) |
-| 経路はあるが進めない | [controller_server.md](controller_server.md) |
-| 復帰動作が環境に合わない | BT の復帰動作（[behavior_server.md](behavior_server.md)） |
-| 復帰の途中で諦める | `number_of_retries` |
+```xml
+<Sequence name="RecoveryActions">
+  <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+  <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+  <Wait wait_duration="5"/>
+  <ForceSuccess>
+    <BackUp backup_dist="0.30" backup_speed="0.05"/>
+  </ForceSuccess>
+</Sequence>
+```
 
-3. BT を変えるときも、1か所ずつにする。
+- **パスを滑らかにしたい**  
+`ComputePathToPose` の後に `SmoothPath` を足します（[smoother.md](smoother.md)）。
 
-<!-- TODO(画像): 使っている BT を Groot で開いた図 -->
+- **問題がないのに、復帰動作に入ってしまう**  
+PC の負荷が高く、サーバーの応答が間に合っていないことがあります。`humble/tsukuba2026` では、`default_server_timeout` を `20` から `200` に増やして対処しています。
+
+### 変更するときの注意
+- BT に新しいノードを足したら、yaml の `plugin_lib_names` にも追加します。足りないと、BT を読み込めずエラーになります。
+- `/home/ユーザー名/...` のような絶対パスを書くと、別の PC で動きません。launch から `get_package_share_directory()` を使って渡してください。
+
+<!-- TODO(画像): 2つの BT を Groot で開いて並べた図 -->
 
 ---
 
 他の調整↓
-- [behavior_server のパラメータ](behavior_server.md)
+- [behavior_server の紹介](behavior_server.md)
+- [smoother のパラメータ](smoother.md)
 - [waypoint_follower のパラメータ](waypoint_follower.md)

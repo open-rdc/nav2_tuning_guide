@@ -153,16 +153,12 @@ RViz では、下の `width`, `height` の図にある赤い四角のように�
 <!-- TODO(動画): 坂道で別ルートに再計算する様子（YouTube） -->
 
 - **地図のゴミが膨らみ、細い道を通れない**  
-地図に小さなゴミが残っていると、その周りにもコストが広がり、細い道がふさがります。`inflation_radius` を下げる前に、地図のゴミを消してください。地図とオドメトリが合っていない場合も、壁の位置がずれて同じことが起こります。
+地図に小さなゴミが残っていると、その周りにもコストが広がり、細い道がふさがります。`inflation_radius` を下げる前に、地図を作ったときに残ったゴミを GIMP などで消してください（[地図の手直し](../map/slam_toolbox.md#地図の手直しゴミの消し方)）。地図とオドメトリが合っていない場合も、壁の位置がずれて同じことが起こります。
 <!-- TODO(画像): ゴミを消す前と後の global costmap -->
-
-- **落ち葉を避けない（未解決）**  
-溜まった落ち葉は避けられず、踏んでしまいます。LiDAR の高さより低いものは、コストマップに載らないためと考えられます。
-<!-- TODO(写真): 落ち葉と LiDAR の高さの関係 -->
 
 ---
 
 他の調整↓
 - [controller_server のパラメータ](controller_server.md)
 - [planner_server のパラメータ](planner_server.md)
-- [behavior_server のパラメータ](behavior_server.md)
+- [behavior_server の紹介](behavior_server.md)

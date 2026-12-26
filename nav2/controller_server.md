@@ -80,7 +80,24 @@ Nav2 では、ローカルプランナーをプラグインとして選べます
 <!-- TODO(画像): sim_time を 1.0 / 1.7 / 3.0 にしたときのローカルパス（シミュレータの RViz、GIF） -->
 
 ### 2. critics と重み
-**どの Critic を使うかで、ロボットの挙動が決まります。** まずサンプルの構成で走らせ、足りない動きに合わせて重みを変えてください。
+**どの Critic を使うかで、ロボットの挙動が決まります。** Critic はプラグインなので、`critics` のリストに名前を書けば追加でき、消せば外せます。まず上の表の7つで走らせ、足りない動きに合わせて重みや組み合わせを変えてください。
+
+DWB には、ほかにも次の Critic が用意されています。
+
+| Critic | 何を評価するか |
+| :--- | :--- |
+| `ObstacleFootprint` | `footprint` の形で、障害物に当たらないかを見る。`BaseObstacle` はロボットの中心のコストだけを見る |
+| `PreferForward` | 後退や、大きな旋回を避ける |
+| `Twirling` | 余計な回転を避ける |
+
+```yaml
+critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "PreferForward"]
+PreferForward.scale: 5.0   # 追加した Critic の重みも書く（値は例）
+```
+
+用意されたものだけでなく、`dwb_core::TrajectoryCritic` を継承して自作した Critic や、他のパッケージの Critic を読み込むこともできます。
+
+重みの調整の例です。
 
 | 実機での様子 | 試すこと |
 | :--- | :--- |
@@ -94,7 +111,7 @@ Nav2 では、ローカルプランナーをプラグインとして選べます
 - ❗ ロボットがカクカク動く  
 実機では、調整が足りないと動きがカクカクすることがありました。次の順に確認してください。
   1. ターミナルに `Control loop missed its desired rate` が出ていないか。出ていれば計算が間に合っていないので、`controller_frequency`、`vx_samples`、`vtheta_samples`、`sim_time` のどれかを下げます。
-  2. `velocity_smoother` の加速度と、`acc_lim_x`、`acc_lim_theta` がそろっているか（[velocity_smoother.md](velocity_smoother.md)）。
+  2. `velocity_smoother` の加速度と、`acc_lim_x`、`acc_lim_theta` がそろっているか（[smoother.md](smoother.md)）。
   3. 加速度の設定が、実機に対して大きすぎないか。
 
 ### 3. goal_checker
@@ -117,6 +134,6 @@ waypoint を通過点として走るだけなら、大きめにすると止ま�
 他の調整↓
 - [costmap のパラメータ](costmap.md)
 - [planner_server のパラメータ](planner_server.md)
-- [velocity_smoother のパラメータ](velocity_smoother.md)
+- [smoother のパラメータ](smoother.md)
 - [警告・エラーの対処](nav2_roswarn.md)
 - [behavior_server のパラメータ](behavior_server.md)
